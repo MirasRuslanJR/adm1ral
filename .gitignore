@@ -1,0 +1,15 @@
+# Зависимости и сборки
+node_modules/
+frontend/dist/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Артефакты модели воспроизводятся командой `python -m toqta.train` (seed фиксирован)
+backend/artifacts/
+
+# Локальные настройки
+.env
+.vscode/
+.idea/
+.claude/settings.local.json

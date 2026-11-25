@@ -1,0 +1,8 @@
+{
+  "name": "toqta-deck",
+  "private": true,
+  "description": "Сборка презентации: node build_deck.js",
+  "dependencies": {
+    "pptxgenjs": "3.12.0"
+  }
+}

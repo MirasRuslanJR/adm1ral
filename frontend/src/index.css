@@ -1,0 +1,125 @@
+@import "@fontsource/ibm-plex-sans/400.css";
+@import "@fontsource/ibm-plex-sans/500.css";
+@import "@fontsource/ibm-plex-sans/600.css";
+@import "@fontsource/ibm-plex-sans/700.css";
+@import "@fontsource/ibm-plex-mono/400.css";
+@import "@fontsource/ibm-plex-mono/500.css";
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/*
+  Палитра:
+  brand (тёмный петроль) — интерфейс банка и основные действия, спокойный и институциональный;
+  accent (сигнальный янтарь) — только фокус и момент «паузы»;
+  allow / warn / hold / block — семантика лестницы реакций, больше нигде не используются.
+*/
+:root {
+  --bg: 244 242 238;
+  --surface: 255 255 255;
+  --surface-2: 236 233 227;
+  --ink: 18 24 38;
+  --ink-2: 71 80 94;
+  --line: 216 211 202;
+  --brand: 15 61 62;
+  --brand-ink: 255 255 255;
+  --on-signal: 255 255 255;
+  --accent: 232 163 23;
+  --allow: 31 122 77;
+  --warn: 138 92 0;
+  --hold: 178 58 11;
+  --block: 180 35 24;
+  --allow-soft: 231 243 236;
+  --warn-soft: 251 241 220;
+  --hold-soft: 252 233 222;
+  --block-soft: 251 228 226;
+  color-scheme: light;
+}
+
+:root.dark {
+  --bg: 14 20 22;
+  --surface: 21 29 32;
+  --surface-2: 29 39 43;
+  --ink: 232 236 236;
+  --ink-2: 160 172 176;
+  --line: 48 60 65;
+  --brand: 111 191 180;
+  --brand-ink: 10 18 20;
+  --on-signal: 22 14 12;
+  --accent: 240 180 60;
+  --allow: 86 196 138;
+  --warn: 232 182 72;
+  --hold: 244 140 92;
+  --block: 245 110 98;
+  --allow-soft: 22 52 38;
+  --warn-soft: 56 45 18;
+  --hold-soft: 62 34 22;
+  --block-soft: 66 28 26;
+  color-scheme: dark;
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    @apply bg-bg text-ink font-sans antialiased;
+    font-feature-settings: "tnum" 1;
+  }
+  a[href],
+  button:not(:disabled),
+  summary,
+  select,
+  label[for],
+  [role="tab"],
+  input[type="checkbox"],
+  input[type="radio"],
+  input[type="range"] {
+    cursor: pointer;
+  }
+  button:disabled {
+    cursor: not-allowed;
+  }
+  :focus-visible {
+    outline: 2px solid rgb(var(--accent));
+    outline-offset: 2px;
+  }
+}
+
+@layer components {
+  .card {
+    @apply rounded-lg border border-line bg-surface;
+  }
+  .label {
+    @apply text-xs font-medium text-ink-2;
+  }
+  .btn {
+    @apply inline-flex min-h-[44px] items-center justify-center gap-2 rounded-md px-4 text-sm font-semibold transition-colors disabled:opacity-50;
+  }
+  .btn-primary {
+    @apply btn bg-brand text-brand-ink hover:bg-brand/90 active:bg-brand/80;
+  }
+  .btn-quiet {
+    @apply btn border border-line bg-surface text-ink hover:bg-surface-2 active:bg-line;
+  }
+  .btn-danger {
+    @apply btn bg-block text-on-signal hover:bg-block/90 active:bg-block/80;
+  }
+  .field {
+    @apply min-h-[44px] w-full rounded-md border border-line bg-surface px-3 text-sm text-ink;
+  }
+  .num {
+    @apply font-mono;
+    font-feature-settings: "tnum" 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
