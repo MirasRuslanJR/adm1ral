@@ -1,2 +1,6 @@
 # Auto detect text files and perform LF normalization
 * text=auto
+
+# Shell-скрипты и Dockerfile всегда с LF, иначе bash в Git Bash и Linux падает на символе CR
+*.sh text eol=lf
+Dockerfile text eol=lf
