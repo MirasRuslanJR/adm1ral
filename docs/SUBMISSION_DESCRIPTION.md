@@ -24,4 +24,4 @@ Python, FastAPI, scikit-learn, NetworkX, React, TypeScript, Vite, Tailwind CSS.
 
 - Презентация: `presentation/ITU_HACKATHON_2026.pdf` (исходник `.pptx` рядом).
 - Демо-материалы: скриншоты `docs/screenshots/`, сценарий показа `docs/DEMO_SCRIPT.md`.
-- Ссылка на репозиторий: [вставить после публикации репозитория].
+- Ссылка на репозиторий: https://github.com/MirasRuslanJR/adm1ral
