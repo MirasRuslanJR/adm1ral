@@ -36,7 +36,8 @@ def fraud_probability(model, rows: np.ndarray) -> np.ndarray:
 def group_shapley(model, x: np.ndarray, base: np.ndarray) -> dict:
     n = len(GROUPS)
     m, masks = _coalition_matrix(x, base)
-    v = fraud_probability(model, m)
+    proba = model.predict_proba(m)
+    v = 1.0 - proba[:, 0]
     value = {mask: float(v[i]) for i, mask in enumerate(masks)}
     phi = np.zeros(n)
     for i in range(n):
@@ -53,6 +54,8 @@ def group_shapley(model, x: np.ndarray, base: np.ndarray) -> dict:
         "base_risk": value[0],
         "risk": value[full],
         "contributions": {g: float(phi[i]) for i, g in enumerate(GROUPS)},
+        # Последняя коалиция содержит все группы, то есть саму операцию: отдельный вызов модели не нужен.
+        "proba": proba[full],
     }
 
 

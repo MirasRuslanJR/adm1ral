@@ -53,7 +53,7 @@
 ```
 backend/            API, модель, синтетический мир, тесты
   toqta/            synth.py, graph.py, model.py, explain.py, policy.py, service.py, api.py
-  scripts/          check_scenarios.py: прогон демо-сценариев
+  scripts/          check_scenarios.py: прогон демо-сценариев; benchmark.py: замер скорости
   tests/            pytest
 frontend/           демо-стенд на React
 docs/               документация, скриншоты

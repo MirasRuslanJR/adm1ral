@@ -232,11 +232,33 @@ pres.addSection({ title: "Решение" });
   box(7.6, 1.6, 1.9, 1.3, "Решение, тип схемы и объяснение", C.background2, C.text1, "out");
   box(3.0, 3.6, 4.0, 0.6, "Разметка аналитика → пересчёт сетевого риска", C.background2, C.text1, "loop");
   text(s, [
-    { text: "До 40 мс ", options: { bold: true, color: C.text2 } },
-    { text: "на решение вместе с объяснением (локальный замер на ноутбуке, не нагрузочный тест)" },
+    { text: "13 мс (p95) и 85 решений/с ", options: { bold: true, color: C.text2 } },
+    { text: "на процесс через HTTP, вместе с объяснением (замер на ноутбуке)" },
   ], { x: 0.5, y: 4.35, w: 9.0, h: 0.35, fontSize: 13 });
   text(s, "Python 3.12 · FastAPI · scikit-learn · NetworkX · React · TypeScript · Vite · Tailwind CSS · pytest", { x: 0.5, y: 4.7, w: 9.0, h: 0.3, fontSize: 12, color: C.accent6 });
   s.addNotes("Сервис не хранит состояние между запросами и масштабируется горизонтально. Граф пересчитывается отдельно.");
+}
+
+{
+  const s = pres.addSlide({ masterName: "CONTENT", sectionTitle: "Решение" });
+  s.addText("Откуда берутся сигналы сессии", { placeholder: "title" });
+  const head = { bold: true, color: HEX.lt1, fill: { color: HEX.dk2 }, fontSize: 13 };
+  const cell = (t, o = {}) => ({ text: t, options: { fontSize: 12, ...o } });
+  const yes = (t) => cell(t, { color: HEX.accent1 });
+  const part = (t) => cell(t, { color: HEX.accent2 });
+  const rows = [
+    [cell("Сигнал", head), cell("Android", head), cell("iOS", head)],
+    [cell("Идёт звонок, его длительность", { bold: true }), yes("да: состояние звонка, разрешение READ_PHONE_STATE"), yes("да: CallKit (CXCallObserver), без номера")],
+    [cell("Номер не из контактов", { bold: true }), part("только с журналом звонков, чувствительное разрешение"), cell("нет, модель работает без него")],
+    [cell("Удалённый доступ, трансляция экрана", { bold: true }), part("частично: службы спец. возможностей, известные приложения"), part("частично: признак записи и трансляции экрана")],
+    [cell("Вставка реквизитов, пауза, длительность сессии", { bold: true }), yes("да, внутри приложения банка"), yes("да, внутри приложения банка")],
+    [cell("Новое устройство, смена пароля", { bold: true }), yes("да, на стороне банка"), yes("да, на стороне банка")],
+  ];
+  s.addTable(rows, { x: 0.5, y: 1.15, w: 9.0, colW: [3.0, 3.0, 3.0], border: { type: "solid", pt: 0.75, color: "D8D3CA" }, fill: { color: HEX.lt1 }, color: HEX.dk1, rowH: 0.5, valign: "middle", margin: 0.06 });
+  text(s, "Банк получает факты, а не содержимое: что звонок идёт, но не номер и не запись. Только с согласия клиента. По документации платформ, требует проверки мобильной командой банка.", {
+    x: 0.5, y: 4.35, w: 9.0, h: 0.55, fontSize: 12, color: C.accent6,
+  });
+  s.addNotes("Это ответ на вопрос «как вы узнаете о звонке». На iOS номер недоступен, поэтому модель не должна зависеть от одного сигнала.");
 }
 
 pres.addSection({ title: "MVP" });

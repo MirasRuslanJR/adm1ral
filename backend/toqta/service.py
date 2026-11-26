@@ -9,6 +9,7 @@ import time
 from datetime import datetime
 
 import numpy as np
+from threadpoolctl import threadpool_limits
 
 from . import config
 from .demo import DEMO_CLIENTS, DEMO_RECIPIENTS, SCENARIOS
@@ -142,8 +143,10 @@ class ToqtaService:
         with self._lock:
             f, base = self._features(req)
             x = np.array(to_row(f))
-            proba = self.model.predict_proba(x.reshape(1, -1))[0]
-            shap = group_shapley(self.model, x, np.array(to_row(base)))
+            # Для пачек из десятков строк OpenMP-потоки бустинга только мешают: один поток быстрее.
+            with threadpool_limits(limits=1):
+                shap = group_shapley(self.model, x, np.array(to_row(base)))
+            proba = shap["proba"]
             risk = float(1.0 - proba[0])
             fraud_idx = int(np.argmax(proba[1:])) + 1
             typology = CLASSES[fraud_idx]
