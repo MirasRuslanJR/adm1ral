@@ -73,7 +73,7 @@ function DecisionView({ meta, d, onFeedback, onOpenGraph }: { meta: Meta; d: Dec
         <div className="mt-2 flex items-end gap-3">
           <motion.div
             id="decision-title"
-            className={`num text-4xl font-medium ${style.text}`}
+            className={`text-4xl font-semibold tabular-nums ${style.text}`}
             initial={STATIC ? false : { opacity: 0, y: 6 }}
             animate={{ opacity: 1, y: 0 }}
           >

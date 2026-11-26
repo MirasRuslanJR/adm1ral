@@ -266,7 +266,7 @@ export default function App() {
           <div role="tabpanel" id={`panel-${tab}`} aria-labelledby={`tab-${tab}`}>
             {tab === "transfer" && (
               <div className="grid gap-6 lg:grid-cols-[300px_minmax(0,400px)_minmax(0,1fr)] lg:items-start">
-                <aside className="order-2 lg:order-1">
+                <aside className="order-3 lg:order-1">
                   <ScenarioPanel
                     meta={meta}
                     scenarioId={scenarioId}
@@ -274,7 +274,13 @@ export default function App() {
                     clientId={clientId}
                     hour={hour}
                     context={context}
-                    onScenario={applyScenario}
+                    onScenario={(s) => {
+                      applyScenario(s);
+                      if (window.matchMedia("(max-width: 1023px)").matches) {
+                        const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+                        document.getElementById("phone")?.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
+                      }
+                    }}
                     onClient={(id) => {
                       setClientId(id);
                       markEdited();
@@ -290,7 +296,7 @@ export default function App() {
                     }}
                   />
                 </aside>
-                <section className="order-1 lg:order-2" aria-label="Телефон клиента">
+                <section id="phone" className="order-1 scroll-mt-4 lg:order-2" aria-label="Телефон клиента">
                   <Phone
                     client={client}
                     recipients={meta.recipients}
@@ -323,7 +329,7 @@ export default function App() {
                     }}
                   />
                 </section>
-                <section className="order-3" aria-label="Решение для аналитика">
+                <section className="order-2 lg:order-3" aria-label="Решение для аналитика">
                   <AnalystPanel
                     meta={meta}
                     decision={decision}

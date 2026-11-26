@@ -280,7 +280,7 @@ function RocChart({ a, b }: { a: [number, number][]; b: [number, number][] }) {
       .map(([fx, ty], i) => `${i ? "L" : "M"}${x(fx).toFixed(1)},${y(ty).toFixed(1)}`)
       .join("");
   const lastA = a.filter(([fx]) => fx <= xMax).at(-1) ?? [0, 0];
-  const lastB = b.filter(([fx]) => fx <= xMax).at(-1) ?? [0, 0];
+  const midB = b.filter(([fx]) => fx <= xMax / 2).at(-1) ?? [0, 0];
   return (
     <svg viewBox={`0 0 ${W} ${H}`} className="mt-3 h-auto w-full" role="img" aria-label="ROC-кривые модели Toqta и модели только на транзакционных признаках">
       {[0, 0.25, 0.5, 0.75, 1].map((t) => (
@@ -307,7 +307,7 @@ function RocChart({ a, b }: { a: [number, number][]; b: [number, number][] }) {
       <text x={x(lastA[0]) - 4} y={y(lastA[1]) - 8} textAnchor="end" className="fill-brand text-[11px] font-semibold">
         Toqta
       </text>
-      <text x={x(lastB[0]) - 4} y={y(lastB[1]) + 16} textAnchor="end" className="fill-ink-2 text-[11px]">
+      <text x={x(midB[0]) + 6} y={y(midB[1]) + 22} textAnchor="start" className="fill-ink-2 text-[11px]">
         только транзакция
       </text>
     </svg>
