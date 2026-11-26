@@ -126,3 +126,12 @@ def test_false_positive_feedback_makes_recipient_known(fresh):
 def test_groups_cover_all_features():
     covered = sorted(i for g in GROUPS for i in GROUP_INDICES[g])
     assert covered == list(range(len(FEATURE_KEYS)))
+
+
+def test_ablation_shows_role_of_each_lens(svc):
+    rows = {r["key"]: r for r in svc.metrics["ablation"]}
+    assert set(rows) == {"all", "context", "recipient_network"}
+    # Без получателя и сети модель ловит заметно меньше.
+    assert rows["recipient_network"]["recall_at_1pct_fpr"] < rows["all"]["recall_at_1pct_fpr"] - 0.1
+    # Без контекста сессии модель хуже различает схемы.
+    assert rows["context"]["typology_accuracy"] < rows["all"]["typology_accuracy"] - 0.05

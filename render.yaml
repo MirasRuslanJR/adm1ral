@@ -1,0 +1,8 @@
+# Развёртывание на Render: New → Blueprint → выбрать этот репозиторий.
+services:
+  - type: web
+    name: toqta
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /api/health

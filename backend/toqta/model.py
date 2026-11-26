@@ -16,7 +16,13 @@ from sklearn.model_selection import GroupShuffleSplit
 
 from . import config
 from .explain import batch_group_importance, fraud_probability
-from .features import CLASSES, FEATURE_INDEX, FRAUD_TYPES, GROUP_LABELS, TRANSACTION_ONLY, baseline_vector, to_row
+from .features import CLASSES, FEATURE_INDEX, FRAUD_TYPES, GROUP_INDICES, GROUP_LABELS, TRANSACTION_ONLY, baseline_vector, to_row
+
+# Линзы для абляционного анализа: какие группы признаков убираются из модели.
+LENSES = {
+    "context": ["call", "device", "behavior"],
+    "recipient_network": ["recipient", "network"],
+}
 
 
 def make_model(seed: int = config.SEED) -> HistGradientBoostingClassifier:
@@ -113,6 +119,30 @@ def train_and_evaluate(X: np.ndarray, y: np.ndarray, groups: np.ndarray, seed: i
     pred_type = proba_te[:, 1:].argmax(axis=1) + 1
     cm = confusion_matrix(yte[fraud_mask], pred_type, labels=list(range(1, len(CLASSES))))
 
+    # Абляционный анализ: та же модель без одной из линз. Показывает, за что отвечает каждая линза.
+    def lens_row(key: str, label: str, m, cols: list[int]) -> dict:
+        s_ = 1.0 - m.predict_proba(Xte[:, cols])[:, 0]
+        pred = m.predict_proba(Xte[fraud_mask][:, cols])[:, 1:].argmax(axis=1) + 1
+        yt = yte[fraud_mask]
+        ato = CLASSES.index("account_takeover")
+        return {
+            "key": key,
+            "label": label,
+            "roc_auc": float(roc_auc_score(yb, s_)),
+            "pr_auc": float(average_precision_score(yb, s_)),
+            "recall_at_1pct_fpr": recall_at_fpr(yb, s_, 0.01),
+            "typology_accuracy": float((pred == yt).mean()),
+            "typology_macro_f1": float(f1_score(yt, pred, average="macro")),
+            "takeover_recognized": float((pred[yt == ato] == ato).mean()),
+        }
+
+    all_cols = list(range(X.shape[1]))
+    ablation = [lens_row("all", "Все три линзы", model, all_cols)]
+    for key, label in (("context", "Без контекста сессии"), ("recipient_network", "Без получателя и сети")):
+        drop = {i for g in LENSES[key] for i in GROUP_INDICES[g]}
+        cols = [c for c in all_cols if c not in drop]
+        ablation.append(lens_row(key, label, make_model(seed).fit(Xtr[:, cols], ytr), cols))
+
     rules_metrics = _threshold_metrics(yb, rules_flag)
     rules_fpr = rules_metrics["fpr"]
 
@@ -162,6 +192,7 @@ def train_and_evaluate(X: np.ndarray, y: np.ndarray, groups: np.ndarray, seed: i
             "pr_model": _curve_points(rec[::-1], prec[::-1]),
             "pr_transaction_only": _curve_points(tx_rec[::-1], tx_prec[::-1]),
         },
+        "ablation": ablation,
         "group_importance": [
             {"group": g, "label": GROUP_LABELS[g], "value": v} for g, v in sorted(importance.items(), key=lambda kv: -kv[1])
         ],

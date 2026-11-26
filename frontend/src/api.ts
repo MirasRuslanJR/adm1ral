@@ -163,6 +163,16 @@ export interface ModelMetrics {
   thresholds: Record<"warn" | "hold" | "block", ThresholdMetrics>;
   typology: { labels: string[]; accuracy: number; macro_f1: number; confusion: number[][] };
   curves: Record<"roc_model" | "roc_transaction_only" | "pr_model" | "pr_transaction_only", [number, number][]>;
+  ablation: {
+    key: string;
+    label: string;
+    roc_auc: number;
+    pr_auc: number;
+    recall_at_1pct_fpr: number;
+    typology_accuracy: number;
+    typology_macro_f1: number;
+    takeover_recognized: number;
+  }[];
   group_importance: { group: string; label: string; value: number }[];
   params: Record<string, number>;
   n_iter: number;

@@ -1,0 +1,10 @@
+.git
+.claude
+**/node_modules
+**/__pycache__
+**/.pytest_cache
+frontend/dist
+backend/artifacts
+presentation
+docs
+scripts

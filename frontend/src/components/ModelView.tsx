@@ -91,6 +91,42 @@ export function ModelView({ meta }: { meta: Meta }) {
         </p>
       </section>
 
+      <section aria-labelledby="abl" className="card overflow-x-auto p-4">
+        <h3 id="abl" className="text-sm font-semibold">
+          За что отвечает каждая линза: абляционный анализ
+        </h3>
+        <p className="mt-1 text-xs leading-relaxed text-ink-2">
+          Та же модель, обученная без одной из линз, на тех же данных и той же проверочной выборке.
+        </p>
+        <table className="mt-3 w-full min-w-[640px] text-sm">
+          <thead>
+            <tr className="border-b border-line text-left text-xs text-ink-2">
+              <th className="py-2 pr-3 font-medium">Модель</th>
+              <th className="py-2 pr-3 text-right font-medium">PR-AUC</th>
+              <th className="py-2 pr-3 text-right font-medium">Recall при FPR 1%</th>
+              <th className="py-2 pr-3 text-right font-medium">Схема угадана</th>
+              <th className="py-2 text-right font-medium">Захват аккаунта распознан</th>
+            </tr>
+          </thead>
+          <tbody className="num">
+            {m.ablation.map((r) => (
+              <tr key={r.key} className="border-b border-line last:border-0">
+                <td className={`py-2 pr-3 font-sans ${r.key === "all" ? "font-medium" : ""}`}>{r.label}</td>
+                <td className="py-2 pr-3 text-right">{num(r.pr_auc, 3)}</td>
+                <td className="py-2 pr-3 text-right">{pct(r.recall_at_1pct_fpr, 1)}</td>
+                <td className="py-2 pr-3 text-right">{pct(r.typology_accuracy, 1)}</td>
+                <td className="py-2 text-right">{pct(r.takeover_recognized, 0)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+        <p className="mt-3 text-xs leading-relaxed text-ink-2">
+          Получатель и сеть отвечают на вопрос «ловить ли»: без них полнота падает сильнее всего. Контекст сессии отвечает на вопрос «что
+          происходит»: без него модель хуже различает схемы, а от схемы зависит, что увидит клиент. В нашей синтетике контекст добавляет к
+          полноте немного; его вклад на реальных данных покажет только теневой режим.
+        </p>
+      </section>
+
       <div className="grid gap-6 lg:grid-cols-2">
         <section aria-labelledby="roc" className="card p-4">
           <h3 id="roc" className="text-sm font-semibold">
@@ -104,7 +140,10 @@ export function ModelView({ meta }: { meta: Meta }) {
           <h3 id="imp" className="text-sm font-semibold">
             На что модель опирается в мошеннических случаях
           </h3>
-          <p className="mt-1 text-xs text-ink-2">Средний модуль вклада группы (значения Шепли) на 300 мошеннических переводах из проверочной выборки.</p>
+          <p className="mt-1 text-xs text-ink-2">
+            Средний модуль вклада группы (значения Шепли) на 300 мошеннических переводах из проверочной выборки. Это доля в итоговом риске, а
+            не ответ на вопрос «что будет без группы»: его даёт абляционный анализ выше.
+          </p>
           <ul className="mt-4 flex flex-col gap-2.5">
             {m.group_importance.map((g) => (
               <li key={g.group} className="grid grid-cols-[150px_1fr_56px] items-center gap-2 text-sm">
